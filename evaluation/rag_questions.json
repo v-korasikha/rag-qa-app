@@ -1,0 +1,108 @@
+{
+  "source_pdf": "Dasgupta-Papadimitriou-Vazirani.pdf",
+  "page_numbering": "1-based PDF page numbers, matching the app's page_number metadata",
+  "questions": [
+    {
+      "id": "q01",
+      "question": "Why does the book treat algorithms with different constant-factor running times as having similar growth, while distinguishing polynomial from exponential growth?",
+      "answerable": true,
+      "expected_evidence": [
+        {
+          "pages": [15, 16],
+          "description": "Compares Fibonacci running-time growth and explains why constant-factor differences are less important than asymptotic growth."
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "question": "In mergesort, how are the small sorted arrays combined over successive passes?",
+      "answerable": true,
+      "expected_evidence": [
+        {
+          "pages": [57],
+          "description": "Describes merging single-element arrays in pairs, then repeatedly merging the resulting larger sorted arrays."
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "question": "During depth-first exploration, what does the algorithm do when it encounters an adjacent vertex that has not yet been visited?",
+      "answerable": true,
+      "expected_evidence": [
+        {
+          "pages": [90, 91],
+          "description": "The explore procedure marks a vertex visited and recursively explores each unvisited neighbor."
+        }
+      ]
+    },
+    {
+      "id": "q04",
+      "question": "How does the book's two-pass depth-first-search method use the reversed graph and finishing order to find strongly connected components?",
+      "answerable": true,
+      "expected_evidence": [
+        {
+          "pages": [98, 99, 100],
+          "description": "Explains the SCC decomposition, the ordering property, and the two DFS passes involving the reversed and original graphs."
+        }
+      ]
+    },
+    {
+      "id": "q05",
+      "question": "How does Dijkstra's algorithm choose the next vertex to add to its known region, and how does it update neighboring distance estimates?",
+      "answerable": true,
+      "expected_evidence": [
+        {
+          "pages": [118],
+          "description": "The algorithm selects the outside vertex with the smallest tentative distance, adds it to the known region, and relaxes its outgoing edges."
+        }
+      ]
+    },
+    {
+      "id": "q06",
+      "question": "What is Kruskal's rule for adding edges to a minimum spanning tree, and why does it skip some edges?",
+      "answerable": true,
+      "expected_evidence": [
+        {
+          "pages": [134, 135, 136],
+          "description": "Kruskal considers edges from lightest to heaviest and skips an edge when adding it would create a cycle."
+        }
+      ]
+    },
+    {
+      "id": "q07",
+      "question": "Which two frequency groups does Huffman's algorithm combine at each step, and what does it do with their combined frequency?",
+      "answerable": true,
+      "expected_evidence": [
+        {
+          "pages": [147, 148],
+          "description": "The construction combines the two least-frequent items and reinserts their combined frequency for the next iteration."
+        }
+      ]
+    },
+    {
+      "id": "q08",
+      "question": "What three possible final alignments are considered when defining the edit-distance recurrence for two prefixes?",
+      "answerable": true,
+      "expected_evidence": [
+        {
+          "pages": [166, 167],
+          "description": "The recurrence considers a gap in either string or aligning the two final characters."
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "question": "Which OpenAI embedding model does the book recommend for creating vectors from PDF chunks?",
+      "answerable": false,
+      "expected_evidence": [],
+      "expected_behavior": "Say the book does not provide this information; do not guess."
+    },
+    {
+      "id": "q10",
+      "question": "What is the current API price per million input tokens for GPT-6 Luna?",
+      "answerable": false,
+      "expected_evidence": [],
+      "expected_behavior": "Say the book does not provide current API pricing; do not guess."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pdf-rag-learning-app"
+version = "0.1.0"
+description = "A learning-focused PDF RAG application."
+requires-python = ">=3.11"
+dependencies = [
+    "chromadb>=0.5,<2",
+    "openai>=1,<3",
+    "pypdf>=5,<7",
+    "requests>=2.31,<3",
+    "streamlit>=1.40,<2",
+]
+
+[project.optional-dependencies]
+local-embeddings = [
+    "sentence-transformers>=3,<6",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
