@@ -4,10 +4,14 @@ from unittest.mock import patch
 import chromadb
 
 from rag_app.text_chunker import TextChunk
-from rag_app.vector_store import CHROMA_DB_PATH, COLLECTION_NAME, save_chunks
+from rag_app.vector_store import (
+    CHROMA_DB_PATH,
+    COLLECTION_NAME,
+    save_embeddings_to_DB,
+)
 
 
-class SaveChunksTests(unittest.TestCase):
+class SaveEmbeddingsToDBTests(unittest.TestCase):
     def test_stores_vectors_and_replaces_chunks_for_selected_sources(self):
         client = chromadb.EphemeralClient(
             settings=chromadb.config.Settings(anonymized_telemetry=False)
@@ -16,7 +20,7 @@ class SaveChunksTests(unittest.TestCase):
             "rag_app.vector_store.chromadb.PersistentClient",
             return_value=client,
         ) as persistent_client:
-            save_chunks(
+            save_embeddings_to_DB(
                 [
                     TextChunk("First section", "guide.pdf", 1),
                     TextChunk("Second section", "guide.pdf", 2),
@@ -24,7 +28,7 @@ class SaveChunksTests(unittest.TestCase):
                 ],
                 [[0.1, 0.2], [0.3, 0.4], [0.5, 0.6]],
             )
-            save_chunks(
+            save_embeddings_to_DB(
                 [TextChunk("Updated section", "guide.pdf", 1)],
                 [[0.7, 0.8]],
             )
@@ -65,7 +69,7 @@ class SaveChunksTests(unittest.TestCase):
 
     def test_rejects_mismatched_chunk_and_embedding_counts(self):
         with self.assertRaisesRegex(ValueError, "exactly one embedding"):
-            save_chunks(
+            save_embeddings_to_DB(
                 [TextChunk("A section", "guide.pdf", 1)],
                 [],
             )

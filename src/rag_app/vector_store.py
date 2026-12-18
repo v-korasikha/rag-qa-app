@@ -20,7 +20,7 @@ def get_collection() -> chromadb.Collection:
     )
 
 
-def save_chunks(
+def save_embeddings_to_DB(
     chunks: list[TextChunk],
     vectors: list[list[float]],
 ) -> int:

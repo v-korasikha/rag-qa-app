@@ -11,7 +11,7 @@ from rag_app.text_chunker import (
     TextChunk,
     chunk_page,
 )
-from rag_app.vector_store import save_chunks
+from rag_app.vector_store import save_embeddings_to_DB
 
 
 def render_uploaded_documents(uploaded_files: list[UploadedPdf]) -> None:
@@ -70,7 +70,7 @@ def render_uploaded_documents(uploaded_files: list[UploadedPdf]) -> None:
         if st.button("Index selected PDFs"):
             try:
                 vectors = embed_texts([chunk.text for chunk in chunks_to_embed])
-                stored_count = save_chunks(chunks_to_embed, vectors)
+                stored_count = save_embeddings_to_DB(chunks_to_embed, vectors)
             except ValueError as error:
                 st.error(str(error))
             except OpenAIError as error:
