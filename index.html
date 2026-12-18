@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="A concise walkthrough of a PDF question-answering app built with retrieval-augmented generation."
+    >
+    <title>PDF RAG Q&amp;A | Project Walkthrough</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --background: #090e19;
+        --surface: #111a2a;
+        --surface-raised: #182437;
+        --border: #29364a;
+        --text: #edf3fb;
+        --muted: #a8b5c8;
+        --accent: #88c5ff;
+        --accent-strong: #b6dcff;
+        --code: #d7e3f3;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 5rem;
+      }
+
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 50% -20%, #16243a 0, transparent 52%),
+          var(--background);
+        color: var(--text);
+        line-height: 1.65;
+      }
+
+      a {
+        color: var(--accent);
+        text-underline-offset: 0.2em;
+      }
+
+      a:hover {
+        color: var(--accent-strong);
+      }
+
+      .site-header {
+        position: sticky;
+        z-index: 2;
+        top: 0;
+        display: flex;
+        min-height: 3.75rem;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        border-bottom: 1px solid var(--border);
+        background: rgb(9 14 25 / 94%);
+        padding: 0.5rem max(1.25rem, calc((100vw - 58rem) / 2));
+        backdrop-filter: blur(12px);
+      }
+
+      .brand {
+        color: var(--text);
+        font-size: 0.95rem;
+        font-weight: 750;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .section-nav {
+        display: flex;
+        gap: 1rem;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+
+      .section-nav a {
+        color: var(--muted);
+        font-size: 0.8rem;
+        text-decoration: none;
+      }
+
+      .section-nav a:hover {
+        color: var(--text);
+      }
+
+      main {
+        width: min(100% - 2.5rem, 58rem);
+        margin: 0 auto;
+      }
+
+      .hero {
+        padding: 4.25rem 0 2.75rem;
+      }
+
+      .eyebrow,
+      .section-number {
+        color: var(--accent);
+        font-size: 0.75rem;
+        font-weight: 750;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        max-width: 48rem;
+        margin: 0.8rem 0 1rem;
+        font-size: clamp(2.4rem, 7vw, 4rem);
+        letter-spacing: -0.045em;
+        line-height: 1.08;
+      }
+
+      .hero-copy {
+        max-width: 45rem;
+        margin: 0;
+        color: #c0ccdc;
+        font-size: 1.08rem;
+      }
+
+      .project-links {
+        margin: 1.25rem 0 1.5rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .notice {
+        border: 1px solid #273851;
+        border-left: 3px solid var(--accent);
+        border-radius: 0.55rem;
+        background: #111c2d;
+        padding: 0.85rem 1rem;
+        color: #c9d5e5;
+        font-size: 0.9rem;
+      }
+
+      .flow {
+        margin: 1.5rem 0 0;
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.82rem;
+        line-height: 2;
+      }
+
+      .walkthrough-section {
+        border-top: 1px solid var(--border);
+        padding: 2.5rem 0;
+        scroll-margin-top: 4.5rem;
+      }
+
+      .section-heading {
+        display: grid;
+        grid-template-columns: 2.5rem 1fr;
+        gap: 0.4rem;
+        align-items: start;
+        margin-bottom: 1.25rem;
+      }
+
+      .section-number {
+        padding-top: 0.4rem;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 1.45rem;
+        letter-spacing: -0.02em;
+      }
+
+      .section-heading p,
+      .section-note {
+        max-width: 48rem;
+        margin: 0.4rem 0 0;
+        color: var(--muted);
+      }
+
+      .code-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+      }
+
+      .code-card {
+        min-width: 0;
+        margin: 1rem 0 0;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 0.65rem;
+        background: var(--surface);
+      }
+
+      .code-card figcaption {
+        display: flex;
+        min-height: 2.75rem;
+        align-items: center;
+        gap: 0.75rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface-raised);
+        padding: 0.45rem 0.75rem;
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+
+      .language {
+        color: var(--text);
+        font-weight: 650;
+      }
+
+      .source-link {
+        margin-left: auto;
+        white-space: nowrap;
+      }
+
+      .copy-button {
+        border: 1px solid #40516a;
+        border-radius: 0.35rem;
+        background: transparent;
+        color: var(--text);
+        cursor: pointer;
+        font: inherit;
+        padding: 0.2rem 0.5rem;
+      }
+
+      .copy-button:hover {
+        border-color: var(--accent);
+      }
+
+      pre {
+        overflow-x: auto;
+        margin: 0;
+        padding: 1rem;
+        color: var(--code);
+        font: 0.83rem/1.7 ui-monospace, SFMono-Regular, Consolas, monospace;
+        tab-size: 4;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+
+      .inline-code {
+        border-radius: 0.25rem;
+        background: #172338;
+        padding: 0.08rem 0.3rem;
+        color: var(--accent-strong);
+      }
+
+      .run-command {
+        margin-top: 0.75rem;
+      }
+
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 1.5rem 0 2.5rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      @media (max-width: 680px) {
+        .site-header {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 0.25rem;
+          padding: 0.65rem 1.25rem;
+        }
+
+        .section-nav {
+          width: 100%;
+          gap: 1.1rem;
+          padding: 0.2rem 0 0.35rem;
+        }
+
+        .hero {
+          padding-top: 3rem;
+        }
+
+        .code-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .source-link {
+          font-size: 0.72rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top">PDF RAG Q&amp;A</a>
+      <nav class="section-nav" aria-label="Project sections">
+        <a href="#pdf-reader">PDF reader</a>
+        <a href="#chunking">Chunking</a>
+        <a href="#embeddings">Embeddings</a>
+        <a href="#chroma">Chroma</a>
+        <a href="#retrieval">Retrieval</a>
+        <a href="#llm">LLM</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="eyebrow">Python &middot; Streamlit &middot; Chroma &middot; OpenAI</div>
+        <h1 id="page-title">Building a PDF RAG Q&amp;A app</h1>
+        <p class="hero-copy">
+          A short walkthrough of how this project turns PDF pages into retrieved
+          evidence and answers with source citations.
+        </p>
+        <p class="project-links">
+          Project walkthrough &middot;
+          <a href="https://github.com/v-korasikha/rag-qa-app">v-korasikha/rag-qa-app</a>
+        </p>
+        <aside class="notice">
+          <strong>Before running:</strong> set <code class="inline-code">OPENAI_API_KEY</code>.
+          The app sends document chunks and questions to OpenAI. Keep the key out
+          of browser code and public commits.
+        </aside>
+        <p class="flow">
+          PDF &rarr; page text &rarr; overlapping chunks &rarr; embeddings
+          &rarr; Chroma &rarr; retrieved evidence &rarr; cited answer
+        </p>
+      </section>
+
+      <section class="walkthrough-section" id="pdf-reader">
+        <div class="section-heading">
+          <span class="section-number">01</span>
+          <div>
+            <h2>PDF reader</h2>
+            <p>
+              Extract each page separately so its page number can travel through
+              retrieval and appear in a citation.
+            </p>
+          </div>
+        </div>
+        <figure class="code-card">
+          <figcaption>
+            <span class="language">Python</span>
+            <a
+              class="source-link"
+              href="https://github.com/v-korasikha/rag-qa-app/blob/main/src/rag_app/pdf_reader.py#L6-L8"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Source: pdf_reader.py, lines 6-8</a>
+            <button class="copy-button" type="button">Copy</button>
+          </figcaption>
+          <pre><code>def extract_pdf_pages(pdf_bytes: bytes) -&gt; list[str]:
+    reader = PdfReader(BytesIO(pdf_bytes))
+    return [page.extract_text() or "" for page in reader.pages]</code></pre>
+        </figure>
+      </section>
+
+      <section class="walkthrough-section" id="chunking">
+        <div class="section-heading">
+          <span class="section-number">02</span>
+          <div>
+            <h2>Chunking</h2>
+            <p>
+              Pages are split into 500-character chunks with 100 characters of
+              overlap. Each chunk keeps its source filename and page number.
+              <a
+                href="https://github.com/v-korasikha/rag-qa-app/blob/main/src/rag_app/text_chunker.py#L14-L42"
+                target="_blank"
+                rel="noopener noreferrer"
+              >See the chunking loop</a>.
+            </p>
+          </div>
+        </div>
+        <figure class="code-card">
+          <figcaption>
+            <span class="language">Python</span>
+            <a
+              class="source-link"
+              href="https://github.com/v-korasikha/rag-qa-app/blob/main/src/rag_app/text_chunker.py#L3-L11"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Source: text_chunker.py, lines 3-11</a>
+            <button class="copy-button" type="button">Copy</button>
+          </figcaption>
+          <pre><code>DEFAULT_CHUNK_SIZE = 500
+DEFAULT_CHUNK_OVERLAP = 100
+
+@dataclass(frozen=True)
+class TextChunk:
+    text: str
+    source: str
+    page_number: int</code></pre>
+        </figure>
+      </section>
+
+      <section class="walkthrough-section" id="embeddings">
+        <div class="section-heading">
+          <span class="section-number">03</span>
+          <div>
+            <h2>Embeddings</h2>
+            <p>
+              Embeddings turn text into vectors for similarity search. The app
+              uses the OpenAI API; a Sentence Transformers method is also
+              available as a local alternative, but is not wired into the UI.
+            </p>
+          </div>
+        </div>
+        <div class="code-grid">
+          <figure class="code-card">
+            <figcaption>
+              <span class="language">OpenAI API &middot; used by the app</span>
+              <a
+                class="source-link"
+                href="https://github.com/v-korasikha/rag-qa-app/blob/main/src/rag_app/embeddings.py#L27-L34"
+                target="_blank"
+                rel="noopener noreferrer"
+              >Source</a>
+              <button class="copy-button" type="button">Copy</button>
+            </figcaption>
+            <pre><code>response = client.embeddings.create(
+    model=EMBEDDING_MODEL,
+    input=texts,
+)
+indexed_embeddings = sorted(response.data, key=lambda item: item.index)
+return [item.embedding for item in indexed_embeddings]</code></pre>
+          </figure>
+          <figure class="code-card">
+            <figcaption>
+              <span class="language">Sentence Transformers &middot; local</span>
+              <a
+                class="source-link"
+                href="https://github.com/v-korasikha/rag-qa-app/blob/main/src/rag_app/embeddings.py#L44-L54"
+                target="_blank"
+                rel="noopener noreferrer"
+              >Source</a>
+              <button class="copy-button" type="button">Copy</button>
+            </figcaption>
+            <pre><code>model = _load_local_model()
+vectors = model.encode(
+    texts,
+    convert_to_numpy=True,
+    show_progress_bar=False,
+)</code></pre>
+          </figure>
+        </div>
+      </section>
+
+      <section class="walkthrough-section" id="chroma">
+        <div class="section-heading">
+          <span class="section-number">04</span>
+          <div>
+            <h2>Chroma DB setup</h2>
+            <p>
+              Chroma persists vectors locally and uses cosine distance. Stored
+              metadata keeps each passage connected to its source and page.
+            </p>
+          </div>
+        </div>
+        <figure class="code-card">
+          <figcaption>
+            <span class="language">Python</span>
+            <a
+              class="source-link"
+              href="https://github.com/v-korasikha/rag-qa-app/blob/main/src/rag_app/vector_store.py#L12-L20"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Source: vector_store.py, lines 12-20</a>
+            <button class="copy-button" type="button">Copy</button>
+          </figcaption>
+          <pre><code>client = chromadb.PersistentClient(
+    path=str(CHROMA_DB_PATH),
+    settings=Settings(anonymized_telemetry=False),
+)
+return client.get_or_create_collection(
+    name=COLLECTION_NAME,
+    metadata={"hnsw:space": "cosine"},
+)</code></pre>
+        </figure>
+        <p class="section-note">
+          The indexed records include
+          <code class="inline-code">source</code> and
+          <code class="inline-code">page_number</code>
+          <a
+            href="https://github.com/v-korasikha/rag-qa-app/blob/main/src/rag_app/vector_store.py#L39-L46"
+            target="_blank"
+            rel="noopener noreferrer"
+          >(metadata storage source)</a>.
+        </p>
+      </section>
+
+      <section class="walkthrough-section" id="retrieval">
+        <div class="section-heading">
+          <span class="section-number">05</span>
+          <div>
+            <h2>Retrieval</h2>
+            <p>
+              The question is embedded with the same API model, then Chroma
+              returns the three nearest chunks by default, including their
+              documents, metadata, and distances.
+            </p>
+          </div>
+        </div>
+        <figure class="code-card">
+          <figcaption>
+            <span class="language">Python</span>
+            <a
+              class="source-link"
+              href="https://github.com/v-korasikha/rag-qa-app/blob/main/src/rag_app/retriever.py#L27-L32"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Source: retriever.py, lines 27-32</a>
+            <button class="copy-button" type="button">Copy</button>
+          </figcaption>
+          <pre><code>question_vector = embed_texts([question])[0]
+results = collection.query(
+    query_embeddings=[question_vector],
+    n_results=min(top_k, collection_size),
+    include=["documents", "metadatas", "distances"],
+)</code></pre>
+        </figure>
+      </section>
+
+      <section class="walkthrough-section" id="llm">
+        <div class="section-heading">
+          <span class="section-number">06</span>
+          <div>
+            <h2>LLM answer</h2>
+            <p>
+              Retrieved passages are sent to the OpenAI Responses API. The
+              instructions require evidence-based answers, source/page
+              citations, and an insufficient-evidence response.
+              <a
+                href="https://github.com/v-korasikha/rag-qa-app/blob/main/src/rag_app/answer_generator.py#L6-L13"
+                target="_blank"
+                rel="noopener noreferrer"
+              >See the answer instructions</a>.
+            </p>
+          </div>
+        </div>
+        <figure class="code-card">
+          <figcaption>
+            <span class="language">Python</span>
+            <a
+              class="source-link"
+              href="https://github.com/v-korasikha/rag-qa-app/blob/main/src/rag_app/answer_generator.py#L23-L31"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Source: answer_generator.py, lines 23-31</a>
+            <button class="copy-button" type="button">Copy</button>
+          </figcaption>
+          <pre><code>passages = "\n\n".join(
+    f"Source: {chunk.source}, page {chunk.page_number}\n{chunk.text}"
+    for chunk in chunks
+)
+response = get_openai_client().responses.create(
+    model=CHAT_MODEL,
+    instructions=ANSWER_INSTRUCTIONS,
+    input=f"Question: {question}\n\nRetrieved passages:\n{passages}",
+)</code></pre>
+        </figure>
+      </section>
+
+      <section class="walkthrough-section" id="run-locally">
+        <div class="section-heading">
+          <span class="section-number">07</span>
+          <div>
+            <h2>Run locally</h2>
+            <p>
+              Install the project, set your API key in PowerShell, and start
+              the Streamlit app. See the
+              <a
+                href="https://github.com/v-korasikha/rag-qa-app/blob/main/README.md#run-locally"
+                target="_blank"
+                rel="noopener noreferrer"
+              >full setup instructions</a>.
+            </p>
+          </div>
+        </div>
+        <figure class="code-card run-command">
+          <figcaption>
+            <span class="language">PowerShell</span>
+            <button class="copy-button" type="button">Copy</button>
+          </figcaption>
+          <pre><code>python -m pip install -e .
+$env:OPENAI_API_KEY = "your-api-key"
+streamlit run src/rag_app/app.py</code></pre>
+        </figure>
+      </section>
+
+      <footer>
+        This page is a project walkthrough; the
+        <a href="https://github.com/v-korasikha/rag-qa-app">repository</a>
+        contains the complete implementation and tests.
+      </footer>
+    </main>
+    <script>
+      document.querySelectorAll(".copy-button").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const code = button.closest(".code-card").querySelector("code");
+          const originalText = button.textContent;
+
+          try {
+            await navigator.clipboard.writeText(code.innerText);
+            button.textContent = "Copied";
+          } catch {
+            button.textContent = "Copy failed";
+            button.title = "Select the code and copy it manually.";
+          }
+
+          window.setTimeout(() => {
+            button.textContent = originalText;
+          }, 1600);
+        });
+      });
+    </script>
+  </body>
+</html>
